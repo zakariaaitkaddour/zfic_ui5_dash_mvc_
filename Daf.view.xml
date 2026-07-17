@@ -1,0 +1,417 @@
+﻿<mvc:View
+  controllerName="zfic.dashboard.Daf"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m">
+
+  <Page
+    title="Pilotage financier et conformité"
+    showNavButton="true"
+    navButtonPress=".onNavBack">
+
+    <content>
+
+      <VBox
+        width="100%"
+        class="pageShell">
+
+        <!-- Barre de filtres -->
+        <OverflowToolbar
+          class="filterBar">
+
+          <Label
+            text="Société"/>
+
+          <Input
+            id="dafBukrs"
+            value="MA01"
+            width="8rem"
+            maxLength="4"
+            placeholder="Société"/>
+
+          <Label
+            text="Exercice"
+            class="sapUiSmallMarginBegin"/>
+
+          <Input
+            id="dafGjahr"
+            value="2025"
+            width="7rem"
+            maxLength="4"
+            type="Number"
+            placeholder="Exercice"/>
+
+          <Label
+            text="Période"
+            class="sapUiSmallMarginBegin"/>
+
+          <Input
+            id="dafPoper"
+            value=""
+            width="7rem"
+            maxLength="3"
+            type="Number"
+            placeholder="Toutes"/>
+
+          <ToolbarSpacer/>
+
+          <Button
+            text="Appliquer"
+            icon="sap-icon://filter"
+            type="Emphasized"
+            press=".onLoad"/>
+
+	  <Button
+  	    text="Réinitialiser"
+            icon="sap-icon://reset"
+  	    type="Transparent"
+	    press=".onResetFilters"/>
+
+          <Button
+            text="Actualiser"
+            icon="sap-icon://refresh"
+            type="Transparent"
+            press=".onLoad"/>
+
+        </OverflowToolbar>
+
+        <!-- Cartes KPI -->
+        <FlexBox
+          width="100%"
+          wrap="Wrap"
+          renderType="Div"
+          class="metricContainer">
+
+          <VBox
+            class="metricCard metricBlue">
+
+            <Text
+              text="Taux de conformité"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{
+                path: 'daf>/summary/complianceRate',
+                formatter: '.formatter.percentNumber'
+              }"
+              unit="%"
+              emphasized="true"/>
+
+            <Text
+              text="Objectif supérieur à 95 %"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricRed">
+
+            <Text
+              text="Anomalies critiques ouvertes"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{daf>/summary/openCritical}"
+              state="Error"
+              emphasized="true"/>
+
+            <Text
+              text="Objectif : aucune anomalie critique"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricGreen">
+
+            <Text
+              text="Taux de résolution"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{
+                path: 'daf>/summary/resolutionRate',
+                formatter: '.formatter.percentNumber'
+              }"
+              unit="%"
+              state="Success"
+              emphasized="true"/>
+
+            <Text
+              text="Objectif supérieur à 90 %"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricOrange">
+
+            <Text
+              text="Délai moyen de résolution"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{
+                path: 'daf>/summary/averageDays',
+                formatter: '.formatter.percentNumber'
+              }"
+              unit="jours"
+              state="Warning"
+              emphasized="true"/>
+
+            <Text
+              text="Objectif inférieur à 5 jours"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricRed">
+
+            <Text
+              text="Exposition financière ouverte"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{
+                path: 'daf>/summary/exposure',
+                formatter: '.formatter.money'
+              }"
+              state="Error"
+              emphasized="true"/>
+
+            <Text
+              text="Montant total des anomalies ouvertes"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricBlue">
+
+            <Text
+              text="Total des anomalies ouvertes"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{daf>/summary/totalOpen}"
+              state="Information"
+              emphasized="true"/>
+
+            <Text
+              text="Tous niveaux de gravité"
+              class="metricHint"/>
+
+          </VBox>
+
+        </FlexBox>
+
+        <!-- Sections Gravité et Règles -->
+        <HBox
+          width="100%"
+          renderType="Div"
+          class="sectionRow">
+
+          <!-- Répartition par gravité -->
+          <Panel
+            headerText="Répartition par gravité"
+            expandable="false"
+            class="sectionPanel">
+
+            <content>
+
+              <Table
+                items="{daf>/gravity}"
+                inset="false"
+                growing="false">
+
+                <columns>
+
+                  <Column>
+                    <Text text="Niveau de gravité"/>
+                  </Column>
+
+                  <Column
+                    width="8rem"
+                    hAlign="End">
+                    <Text text="Nombre"/>
+                  </Column>
+
+                </columns>
+
+                <items>
+
+                  <ColumnListItem>
+
+                    <cells>
+
+                      <ObjectStatus
+                        text="{daf>label}"
+                        state="{
+                          path: 'daf>code',
+                          formatter: '.formatter.gravityState'
+                        }"/>
+
+                      <ObjectNumber
+                        number="{daf>count}"/>
+
+                    </cells>
+
+                  </ColumnListItem>
+
+                </items>
+
+              </Table>
+
+            </content>
+
+          </Panel>
+
+          <!-- Volume par règle -->
+          <Panel
+            headerText="Volume des anomalies par règle"
+            expandable="false"
+            class="sectionPanel">
+
+            <content>
+
+              <Table
+                items="{daf>/rules}"
+                inset="false"
+                growing="true"
+                growingThreshold="8">
+
+                <columns>
+
+                  <Column>
+                    <Text text="Règle de contrôle"/>
+                  </Column>
+
+                  <Column
+                    width="8rem"
+                    hAlign="End">
+                    <Text text="Occurrences"/>
+                  </Column>
+
+                </columns>
+
+                <items>
+
+                  <ColumnListItem>
+
+                    <cells>
+
+                      <ObjectStatus
+                        text="{daf>ruleId}"
+                        state="Information"/>
+
+                      <ObjectNumber
+                        number="{daf>count}"/>
+
+                    </cells>
+
+                  </ColumnListItem>
+
+                </items>
+
+              </Table>
+
+            </content>
+
+          </Panel>
+
+        </HBox>
+
+        <!-- Alertes critiques -->
+        <Panel
+          headerText="Alertes critiques ouvertes"
+          expandable="false"
+          class="sapUiSmallMarginTop">
+
+          <content>
+
+            <Table
+              items="{daf>/alerts}"
+              inset="false"
+              growing="true"
+              growingThreshold="10"
+              noDataText="Aucune anomalie critique ouverte">
+
+              <columns>
+
+                <Column
+                  width="10rem">
+                  <Text text="Document"/>
+                </Column>
+
+                <Column
+                  width="5rem">
+                  <Text text="Règle"/>
+                </Column>
+
+                <Column
+                  width="6rem">
+                  <Text text="Gravité"/>
+                </Column>
+
+                <Column>
+                  <Text text="Description"/>
+                </Column>
+
+                <Column
+                  width="11rem"
+                  hAlign="End">
+                  <Text text="Montant"/>
+                </Column>
+
+              </columns>
+
+              <items>
+
+                <ColumnListItem
+                  type="Inactive">
+
+                  <cells>
+
+                    <ObjectIdentifier
+                      title="{daf>Belnr}"
+                      text="{daf>Rbukrs} / {daf>Gjahr}"/>
+
+                    <ObjectStatus
+                      text="{daf>RuleId}"
+                      state="Information"/>
+
+                    <ObjectStatus
+                      text="{daf>Gravity}"
+                      state="Error"/>
+
+                    <Text
+                      text="{daf>Description}"
+                      wrapping="true"
+                      maxLines="3"/>
+
+                    <ObjectNumber
+                      number="{
+                        path: 'daf>AmountRef',
+                        formatter: '.formatter.money'
+                      }"
+                      state="Error"/>
+
+                  </cells>
+
+                </ColumnListItem>
+
+              </items>
+
+            </Table>
+
+          </content>
+
+        </Panel>
+
+      </VBox>
+
+    </content>
+
+  </Page>
+
+</mvc:View>

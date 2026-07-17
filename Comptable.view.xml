@@ -1,0 +1,452 @@
+﻿<mvc:View
+  controllerName="zfic.dashboard.Comptable"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns="sap.m">
+
+  <Page
+    title="Traitement opérationnel des anomalies"
+    showNavButton="true"
+    navButtonPress=".onNavBack">
+
+    <content>
+
+      <VBox
+        width="100%"
+        class="pageShell comptablePage">
+
+        <!-- ===================================================== -->
+        <!-- BARRE DE FILTRES                                      -->
+        <!-- ===================================================== -->
+
+        <OverflowToolbar
+          class="filterBar comptableFilterBar">
+
+          <Label text="Société"/>
+
+          <Input
+            id="accBukrs"
+            value=""
+            width="7rem"
+            maxLength="4"
+            placeholder="Toutes"/>
+
+          <Label
+            text="Exercice"
+            class="sapUiTinyMarginBegin"/>
+
+          <Input
+            id="accGjahr"
+            value=""
+            width="6rem"
+            maxLength="4"
+            type="Number"
+            placeholder="Tous"/>
+
+          <Label
+            text="Statut"
+            class="sapUiTinyMarginBegin"/>
+
+          <Select
+            id="accStatus"
+            width="10rem"
+            selectedKey="">
+
+            <items>
+
+              <core:Item
+                key=""
+                text="Tous"/>
+
+              <core:Item
+                key="NEW"
+                text="Nouveau"/>
+
+              <core:Item
+                key="IN_PROGRESS"
+                text="En cours"/>
+
+              <core:Item
+                key="PENDING"
+                text="En attente"/>
+
+              <core:Item
+                key="RESOLVED"
+                text="Résolu"/>
+
+              <core:Item
+                key="CLOSED"
+                text="Clôturé"/>
+
+            </items>
+
+          </Select>
+
+          <Label
+            text="Responsable"
+            class="sapUiTinyMarginBegin"/>
+
+          <Input
+            id="accAssignee"
+            value="JULFUN41"
+            width="9rem"
+            maxLength="12"
+            placeholder="Utilisateur SAP"/>
+
+          <ToolbarSpacer/>
+
+          <Button
+            text="Appliquer"
+            icon="sap-icon://filter"
+            type="Emphasized"
+            press=".onLoad"/>
+
+          <Button
+            text="Réinitialiser"
+            icon="sap-icon://reset"
+            type="Transparent"
+            press=".onResetFilters"/>
+
+          <Button
+            text="Actualiser"
+            icon="sap-icon://refresh"
+            type="Transparent"
+            press=".onLoad"/>
+
+        </OverflowToolbar>
+
+        <!-- ===================================================== -->
+        <!-- INFORMATION OPÉRATIONNELLE                            -->
+        <!-- ===================================================== -->
+
+        <MessageStrip
+          text="Traitez en priorité les anomalies critiques et les montants les plus élevés."
+          type="Information"
+          showIcon="true"
+          showCloseButton="false"
+          class="comptableMessageStrip"/>
+
+        <!-- ===================================================== -->
+        <!-- CARTES DE SYNTHÈSE                                    -->
+        <!-- ===================================================== -->
+
+        <FlexBox
+          width="100%"
+          wrap="Wrap"
+          renderType="Div"
+          class="metricContainer comptableMetricContainer">
+
+          <VBox
+            class="metricCard comptableMetricCard metricBlue">
+
+            <Text
+              text="À prendre en charge"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{work>/summary/newCount}"
+              state="Warning"
+              emphasized="true"/>
+
+            <Text
+              text="Statut NEW"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard comptableMetricCard metricBlue">
+
+            <Text
+              text="En cours"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{work>/summary/progressCount}"
+              state="Information"
+              emphasized="true"/>
+
+            <Text
+              text="Traitements actifs"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard comptableMetricCard metricOrange">
+
+            <Text
+              text="En attente"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{work>/summary/pendingCount}"
+              state="Warning"
+              emphasized="true"/>
+
+            <Text
+              text="Traitements suspendus"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard comptableMetricCard metricGreen">
+
+            <Text
+              text="Résolues"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{work>/summary/resolvedCount}"
+              state="Success"
+              emphasized="true"/>
+
+            <Text
+              text="Prêtes à clôturer"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard comptableMetricCard metricRed">
+
+            <Text
+              text="Critiques ouvertes"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{work>/summary/criticalCount}"
+              state="Error"
+              emphasized="true"/>
+
+            <Text
+              text="Priorité élevée"
+              class="metricHint"/>
+
+          </VBox>
+
+        </FlexBox>
+
+        <!-- ===================================================== -->
+        <!-- TABLEAU PRINCIPAL                                     -->
+        <!-- ===================================================== -->
+
+        <Panel
+          expandable="false"
+          class="compactWorkPanel">
+
+          <headerToolbar>
+
+            <OverflowToolbar
+              class="compactTableToolbar">
+
+              <Title
+                text="File de travail des anomalies"
+                level="H2"/>
+
+              <ToolbarSpacer/>
+
+              <ObjectStatus
+                text="Lecture et traitement des anomalies"
+                icon="sap-icon://work-history"
+                state="Information"/>
+
+            </OverflowToolbar>
+
+          </headerToolbar>
+
+          <content>
+
+            <ScrollContainer
+              width="100%"
+              horizontal="true"
+              vertical="false"
+              focusable="true">
+
+              <Table
+                id="accountingAnomalyTable"
+                width="72rem"
+                fixedLayout="true"
+                items="{work>/rows}"
+                inset="false"
+                growing="true"
+                growingThreshold="10"
+                growingScrollToLoad="false"
+                growingTriggerText="Afficher plus d'anomalies"
+                noDataText="Aucune anomalie trouvée"
+                showSeparators="Inner"
+                sticky="ColumnHeaders"
+                class="compactWorkTable">
+
+                <columns>
+
+                  <Column width="9rem">
+                    <Text text="Document"/>
+                  </Column>
+
+                  <Column width="4rem">
+                    <Text text="Règle"/>
+                  </Column>
+
+                  <Column width="5rem">
+                    <Text text="Gravité"/>
+                  </Column>
+
+                  <Column width="8rem">
+                    <Text text="Statut"/>
+                  </Column>
+
+                  <Column
+                    width="9rem"
+                    hAlign="End">
+                    <Text text="Montant"/>
+                  </Column>
+
+                  <Column width="17rem">
+                    <Text text="Description"/>
+                  </Column>
+
+                  <Column width="8rem">
+                    <Text text="Responsable"/>
+                  </Column>
+
+                  <Column width="12rem">
+                    <Text text="Actions"/>
+                  </Column>
+
+                </columns>
+
+                <items>
+
+                  <ColumnListItem
+                    type="Inactive"
+                    vAlign="Middle">
+
+                    <cells>
+
+                      <!-- Document -->
+
+                      <ObjectIdentifier
+                        title="{work>Belnr}"
+                        text="{work>Rbukrs} / {work>Gjahr}"/>
+
+                      <!-- Règle -->
+
+                      <ObjectStatus
+                        text="{work>RuleId}"
+                        state="Information"/>
+
+                      <!-- Gravité -->
+
+                      <ObjectStatus
+                        text="{work>Gravity}"
+                        state="{
+                          path: 'work>Gravity',
+                          formatter: '.formatter.gravityState'
+                        }"/>
+
+                      <!-- Statut -->
+
+                      <ObjectStatus
+                        text="{work>Status}"
+                        state="{
+                          path: 'work>Status',
+                          formatter: '.formatter.statusState'
+                        }"/>
+
+                      <!-- Montant -->
+
+                      <ObjectNumber
+                        number="{
+                          path: 'work>AmountRef',
+                          formatter: '.formatter.money'
+                        }"/>
+
+                      <!-- Description -->
+
+                      <Text
+                        text="{work>Description}"
+                        wrapping="true"
+                        maxLines="2"
+                        tooltip="{work>Description}"/>
+
+                      <!-- Responsable -->
+
+                      <ObjectStatus
+                        text="{work>AssignedTo}"
+                        icon="sap-icon://person-placeholder"
+                        state="Information"/>
+
+                      <!-- Actions -->
+
+                      <HBox
+                        width="100%"
+                        wrap="NoWrap"
+                        alignItems="Center"
+                        justifyContent="Start"
+                        class="compactActionBox">
+
+                        <Button
+                          icon="sap-icon://begin"
+                          tooltip="Prendre en charge"
+                          type="Transparent"
+                          enabled="{
+                            path: 'work>Status',
+                            formatter: '.formatter.canTake'
+                          }"
+                          press=".onTake"/>
+
+                        <Button
+                          icon="sap-icon://lateness"
+                          tooltip="Mettre en attente"
+                          type="Transparent"
+                          enabled="{
+                            path: 'work>Status',
+                            formatter: '.formatter.canPending'
+                          }"
+                          press=".onPending"/>
+
+                        <Button
+                          icon="sap-icon://accept"
+                          tooltip="Résoudre"
+                          type="Accept"
+                          enabled="{
+                            path: 'work>Status',
+                            formatter: '.formatter.canResolve'
+                          }"
+                          press=".onResolve"/>
+
+                        <Button
+                          icon="sap-icon://complete"
+                          tooltip="Clôturer"
+                          type="Emphasized"
+                          enabled="{
+                            path: 'work>Status',
+                            formatter: '.formatter.canClose'
+                          }"
+                          press=".onClose"/>
+
+                      </HBox>
+
+                    </cells>
+
+                  </ColumnListItem>
+
+                </items>
+
+              </Table>
+
+            </ScrollContainer>
+
+          </content>
+
+        </Panel>
+
+      </VBox>
+
+    </content>
+
+  </Page>
+
+</mvc:View>

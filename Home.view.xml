@@ -1,0 +1,92 @@
+﻿<mvc:View
+  controllerName="zfic.dashboard.Home"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m">
+
+  <Page
+    title="Contrôle interne SAP FI"
+    showHeader="true">
+
+    <content>
+
+      <VBox
+        width="100%"
+        class="homeShell">
+
+        <Title
+          text="Tableaux de bord"
+          level="H1"
+          class="sapUiSmallMarginBottom"/>
+
+        <Text
+          text="Sélectionnez l'espace de travail à afficher."
+          class="sapUiSmallMarginBottom"/>
+
+        <FlexBox
+          width="100%"
+          wrap="Wrap"
+          justifyContent="Start"
+          alignItems="Start"
+          renderType="Div"
+          class="tileContainer">
+
+          <GenericTile
+            header="Direction financière"
+            subheader="Pilotage financier et conformité"
+            press=".onOpenDaf"
+            class="sapUiSmallMargin">
+
+            <tileContent>
+              <TileContent>
+                <content>
+                  <ImageContent
+                    src="sap-icon://business-objects-experience"/>
+                </content>
+              </TileContent>
+            </tileContent>
+
+          </GenericTile>
+
+          <GenericTile
+            header="Comptable"
+            subheader="Traitement opérationnel des anomalies"
+            press=".onOpenComptable"
+            class="sapUiSmallMargin">
+
+            <tileContent>
+              <TileContent>
+                <content>
+                  <ImageContent
+                    src="sap-icon://account"/>
+                </content>
+              </TileContent>
+            </tileContent>
+
+          </GenericTile>
+
+          <GenericTile
+            header="Audit interne"
+            subheader="Traçabilité et contrôle"
+            press=".onOpenAuditeur"
+            class="sapUiSmallMargin">
+
+            <tileContent>
+              <TileContent>
+                <content>
+                  <ImageContent
+                    src="sap-icon://activity-items"/>
+                </content>
+              </TileContent>
+            </tileContent>
+
+          </GenericTile>
+
+        </FlexBox>
+
+      </VBox>
+
+    </content>
+
+  </Page>
+
+</mvc:View>

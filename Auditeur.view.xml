@@ -1,0 +1,342 @@
+﻿<mvc:View
+  controllerName="zfic.dashboard.Auditeur"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:core="sap.ui.core"
+  xmlns="sap.m">
+
+  <Page
+    title="Audit interne et traçabilité"
+    showNavButton="true"
+    navButtonPress=".onNavBack">
+
+    <content>
+
+      <VBox
+        width="100%"
+        class="pageShell">
+
+        <!-- Barre de filtres -->
+        <OverflowToolbar
+          class="filterBar">
+
+          <Label
+            text="Utilisateur"/>
+
+          <Input
+            id="auditUserName"
+            value=""
+            width="10rem"
+            maxLength="12"
+            placeholder="Tous"/>
+
+          <Label
+            text="Action"
+            class="sapUiSmallMarginBegin"/>
+
+          <Select
+            id="auditAction"
+            width="15rem"
+            selectedKey="">
+
+            <items>
+
+              <core:Item
+                key=""
+                text="Toutes les actions"/>
+
+              <core:Item
+                key="STATUS_CHANGE"
+                text="Changement de statut"/>
+
+              <core:Item
+                key="ASSIGNMENT_CHANGE"
+                text="Changement d'affectation"/>
+
+              <core:Item
+                key="ANOMALY_CREATE"
+                text="Création d'anomalie"/>
+
+              <core:Item
+                key="KPI_RECALCULATE"
+                text="Recalcul des KPI"/>
+
+            </items>
+
+          </Select>
+
+          <Label
+            text="Clé objet"
+            class="sapUiSmallMarginBegin"/>
+
+          <Input
+            id="auditObjectKey"
+            value=""
+            width="16rem"
+            maxLength="50"
+            placeholder="Identifiant anomalie"/>
+
+          <ToolbarSpacer/>
+
+          <Button
+            text="Appliquer"
+            icon="sap-icon://filter"
+            type="Emphasized"
+            press=".onLoad"/>
+
+          <Button
+            text="Réinitialiser"
+            icon="sap-icon://reset"
+            type="Transparent"
+            press=".onResetFilters"/>
+
+          <Button
+            text="Actualiser"
+            icon="sap-icon://refresh"
+            type="Transparent"
+            press=".onLoad"/>
+
+        </OverflowToolbar>
+
+        <!-- Cartes KPI -->
+        <FlexBox
+          width="100%"
+          wrap="Wrap"
+          renderType="Div"
+          class="metricContainer">
+
+          <VBox
+            class="metricCard metricBlue">
+
+            <Text
+              text="Total des actions"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{audit>/summary/totalActions}"
+              state="Information"
+              emphasized="true"/>
+
+            <Text
+              text="Toutes les traces enregistrées"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricBlue">
+
+            <Text
+              text="Changements de statut"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{audit>/summary/statusChanges}"
+              state="Information"
+              emphasized="true"/>
+
+            <Text
+              text="Transitions du workflow"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricOrange">
+
+            <Text
+              text="Changements d'affectation"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{audit>/summary/assignmentChanges}"
+              state="Warning"
+              emphasized="true"/>
+
+            <Text
+              text="Modification du responsable"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricGreen">
+
+            <Text
+              text="Créations d'anomalies"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{audit>/summary/anomalyCreations}"
+              state="Success"
+              emphasized="true"/>
+
+            <Text
+              text="Anomalies créées par les règles"
+              class="metricHint"/>
+
+          </VBox>
+
+          <VBox
+            class="metricCard metricRed">
+
+            <Text
+              text="Réouvertures"
+              class="metricLabel"/>
+
+            <ObjectNumber
+              number="{audit>/summary/reopenings}"
+              state="Error"
+              emphasized="true"/>
+
+            <Text
+              text="Passage de RESOLVED à IN_PROGRESS"
+              class="metricHint"/>
+
+          </VBox>
+
+        </FlexBox>
+
+        <!-- Journal d'audit -->
+        <Panel
+          headerText="Journal d'audit"
+          expandable="false"
+          class="sapUiSmallMarginTop">
+
+          <content>
+
+            <!--
+              Le ScrollContainer empêche la compression des colonnes
+              Ancienne valeur et Nouvelle valeur.
+            -->
+            <ScrollContainer
+              width="100%"
+              horizontal="true"
+              vertical="false"
+              focusable="true">
+
+              <Table
+                id="auditLogTable"
+                width="98rem"
+                fixedLayout="true"
+                items="{audit>/rows}"
+                inset="false"
+                growing="true"
+                growingThreshold="25"
+                growingScrollToLoad="false"
+                noDataText="Aucune trace d'audit trouvée"
+                sticky="ColumnHeaders">
+
+                <columns>
+
+                  <Column
+                    width="12rem">
+                    <Text text="Date et heure"/>
+                  </Column>
+
+                  <Column
+                    width="9rem">
+                    <Text text="Utilisateur"/>
+                  </Column>
+
+                  <Column
+                    width="8rem">
+                    <Text text="Type objet"/>
+                  </Column>
+
+                  <Column
+                    width="18rem">
+                    <Text text="Clé objet"/>
+                  </Column>
+
+                  <Column
+                    width="15rem">
+                    <Text text="Action"/>
+                  </Column>
+
+                  <Column
+                    width="11rem">
+                    <Text text="Champ modifié"/>
+                  </Column>
+
+                  <Column
+                    width="12rem">
+                    <Text text="Ancienne valeur"/>
+                  </Column>
+
+                  <Column
+                    width="12rem">
+                    <Text text="Nouvelle valeur"/>
+                  </Column>
+
+                </columns>
+
+                <items>
+
+                  <ColumnListItem
+                    type="Inactive"
+                    vAlign="Middle">
+
+                    <cells>
+
+                      <Text
+                        text="{
+                          path: 'audit>TimestampLog',
+                          formatter: '.formatter.dateTime'
+                        }"
+                        wrapping="false"/>
+
+                      <ObjectStatus
+                        text="{audit>Uname}"
+                        state="Information"/>
+
+                      <Text
+                        text="{audit>ObjectType}"
+                        wrapping="false"/>
+
+                      <Text
+                        text="{audit>ObjectKey}"
+                        wrapping="true"
+                        maxLines="2"/>
+
+                      <ObjectStatus
+                        text="{
+                          path: 'audit>Action',
+                          formatter: '.formatter.auditActionText'
+                        }"
+                        state="Information"/>
+
+                      <Text
+                        text="{audit>FieldName}"
+                        wrapping="false"/>
+
+                      <Text
+                        text="{audit>OldVal}"
+                        wrapping="true"
+                        maxLines="3"/>
+
+                      <Text
+                        text="{audit>NewVal}"
+                        wrapping="true"
+                        maxLines="3"/>
+
+                    </cells>
+
+                  </ColumnListItem>
+
+                </items>
+
+              </Table>
+
+            </ScrollContainer>
+
+          </content>
+
+        </Panel>
+
+      </VBox>
+
+    </content>
+
+  </Page>
+
+</mvc:View>

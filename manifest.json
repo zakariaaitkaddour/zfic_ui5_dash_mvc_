@@ -1,0 +1,141 @@
+﻿{
+  "_version": "1.48.0",
+
+  "sap.app": {
+    "id": "zfic.dashboard",
+    "type": "application",
+
+    "applicationVersion": {
+      "version": "1.0.0"
+    },
+
+    "title": "Contrôle interne SAP FI",
+
+    "description": "Tableaux de bord du système de contrôle interne SAP FI",
+
+    "dataSources": {
+      "mainService": {
+        "uri": "/sap/opu/odata/sap/ZGW_FIC_CONTROL_SRV/",
+        "type": "OData",
+
+        "settings": {
+          "odataVersion": "2.0"
+        }
+      }
+    }
+  },
+
+  "sap.ui": {
+    "technology": "UI5",
+
+    "deviceTypes": {
+      "desktop": true,
+      "tablet": true,
+      "phone": true
+    }
+  },
+
+  "sap.ui5": {
+    "rootView": {
+      "viewName": "zfic.dashboard.App",
+      "type": "XML",
+      "id": "app",
+      "async": true
+    },
+
+    "dependencies": {
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.ui.layout": {}
+      }
+    },
+
+    "contentDensities": {
+      "compact": true,
+      "cozy": true
+    },
+
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+
+        "settings": {
+          "useBatch": false,
+          "defaultBindingMode": "TwoWay",
+          "defaultUpdateMethod": "MERGE",
+          "refreshAfterChange": false,
+          "tokenHandling": true
+        }
+      }
+    },
+
+    "resources": {
+      "css": [
+        {
+          "uri": "style.css"
+        }
+      ]
+    },
+
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "viewPath": "zfic.dashboard",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+
+      "routes": [
+        {
+          "pattern": "",
+          "name": "home",
+          "target": "home"
+        },
+
+        {
+          "pattern": "daf",
+          "name": "daf",
+          "target": "daf"
+        },
+
+        {
+          "pattern": "comptable",
+          "name": "comptable",
+          "target": "comptable"
+        },
+
+        {
+          "pattern": "auditeur",
+          "name": "auditeur",
+          "target": "auditeur"
+        }
+      ],
+
+      "targets": {
+        "home": {
+          "viewName": "Home",
+          "viewId": "home"
+        },
+
+        "daf": {
+          "viewName": "Daf",
+          "viewId": "daf"
+        },
+
+        "comptable": {
+          "viewName": "Comptable",
+          "viewId": "comptable"
+        },
+
+        "auditeur": {
+          "viewName": "Auditeur",
+          "viewId": "auditeur"
+        }
+      }
+    }
+  }
+}
